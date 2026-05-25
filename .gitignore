@@ -5,5 +5,7 @@ __pycache__/
 *.egg-info/
 .DS_Store
 *.csv
+!hai_warning_system/data/*.csv
 hai_warning_system/models/*.pkl
+!hai_warning_system/models/*.pkl
 .env
