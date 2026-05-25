@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAI Early Warning System - Clinical Decision Support</title>
+    <link rel="stylesheet" href="static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <!-- Toast Notification System -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner-content">
+            <div class="spinner"></div>
+            <p>Processing prediction...</p>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <i class="fas fa-heartbeat"></i>
+                <span>HAI EARLY WARNING SYSTEM</span>
+            </div>
+            <div class="navbar-status">
+                <span class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Connecting...</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>Hospital-Acquired Infections (HAI)</h1>
+                <p class="hero-subtitle">Advanced AI-Powered Risk Prediction & Clinical Decision Support System</p>
+                <div class="hero-features">
+                    <div class="feature-badge">
+                        <i class="fas fa-brain"></i>
+                        <span>AI-Powered</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Evidence-Based</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-flask-vial"></i>
+                        <span>Laboratory Data</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Real-Time Analysis</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab Navigation -->
+        <section class="tabs-section">
+            <div class="tabs-wrapper">
+                <button class="tab-btn active" data-tab="single-predict">
+                    <i class="fas fa-user-injured"></i>
+                    <span>Single Patient Assessment</span>
+                </button>
+                <button class="tab-btn" data-tab="batch-predict">
+                    <i class="fas fa-users"></i>
+                    <span>Batch Analysis</span>
+                </button>
+                <button class="tab-btn" data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics Dashboard</span>
+                </button>
+                <button class="tab-btn" data-tab="about">
+                    <i class="fas fa-info-circle"></i>
+                    <span>About System</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Content Sections -->
+        <div class="content-area">
+
+            <!-- Single Patient Assessment Tab -->
+            <section id="single-predict" class="tab-content active">
+                <div class="assessment-container">
+                    <div class="section-header">
+                        <h2>Patient Risk Assessment</h2>
+                        <p>Enter patient clinical parameters for HAI risk prediction</p>
+                    </div>
+
+                    <form id="patientForm" class="assessment-form">
+                        <!-- Demographics Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-id-card"></i>
+                                <h3>Patient Demographics</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="age">Age (years) <span class="required">*</span></label>
+                                    <input type="number" id="age" name="age" min="18" max="100" required placeholder="Enter age">
+                                </div>
+                                <div class="form-group">
+                                    <label for="gender">Gender <span class="required">*</span></label>
+                                    <select id="gender" name="gender" required>
+                                        <option value="">Select gender</option>
+                                        <option value="M">Male</option>
+                                        <option value="F">Female</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hospital Stay Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-hospital"></i>
+                                <h3>Hospital Admission</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="los_days">Length of Stay (days) <span class="required">*</span></label>
+                                    <input type="number" id="los_days" name="los_days" min="1" max="365" required placeholder="Enter days">
+                                </div>
+                                <div class="form-group">
+                                    <label for="icu_admission">ICU Admission <span class="required">*</span></label>
+                                    <select id="icu_admission" name="icu_admission" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Devices Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-stethoscope"></i>
+                                <h3>Medical Devices & Equipment</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ventilator_use">Mechanical Ventilation <span class="required">*</span></label>
+                                    <select id="ventilator_use" name="ventilator_use" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="catheter_use">Central/Urinary Catheter <span class="required">*</span></label>
+                                    <select id="catheter_use" name="catheter_use" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Antibiotic Therapy Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-pills"></i>
+                                <h3>Antibiotic & Prophylaxis</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="antibiotic_days">Duration of Antibiotic Use (days) <span class="required">*</span></label>
+                                    <input type="number" id="antibiotic_days" name="antibiotic_days" min="0" max="30" required placeholder="Enter days">
+                                </div>
+                                <div class="form-group">
+                                    <label for="prophylactic_antibiotics">Prophylactic Antibiotics <span class="required">*</span></label>
+                                    <select id="prophylactic_antibiotics" name="prophylactic_antibiotics" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Laboratory Values Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-flask-vial"></i>
+                                <h3>Laboratory Values</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="wbc_count">WBC Count (K/µL) <span class="required">*</span></label>
+                                    <input type="number" id="wbc_count" name="wbc_count" step="0.1" min="0" max="30" required placeholder="e.g., 8.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="creatinine">Creatinine (mg/dL) <span class="required">*</span></label>
+                                    <input type="number" id="creatinine" name="creatinine" step="0.1" min="0" max="10" required placeholder="e.g., 1.2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vital Signs Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-heart"></i>
+                                <h3>Vital Signs & Anthropometry</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="bmi">BMI (kg/m²) <span class="required">*</span></label>
+                                    <input type="number" id="bmi" name="bmi" step="0.1" min="10" max="60" required placeholder="e.g., 24.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="temperature_avg">Average Temperature (°C) <span class="required">*</span></label>
+                                    <input type="number" id="temperature_avg" name="temperature_avg" step="0.1" min="35" max="42" required placeholder="e.g., 37.2">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Risk Factors Section -->
+                        <div class="form-section-card">
+                            <div class="section-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h3>Risk Factors</h3>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="prior_infections">Prior Hospital Infections <span class="required">*</span></label>
+                                    <select id="prior_infections" name="prior_infections" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hygiene_score">Hygiene Score (0-1) <span class="required">*</span></label>
+                                    <input type="number" id="hygiene_score" name="hygiene_score" step="0.1" min="0" max="1" required placeholder="e.g., 0.8">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="comorbidities">Comorbidities <span class="required">*</span></label>
+                                    <select id="comorbidities" name="comorbidities" required>
+                                        <option value="">Select condition</option>
+                                        <option value="None">None</option>
+                                        <option value="Diabetes">Diabetes Mellitus</option>
+                                        <option value="Heart Disease">Cardiovascular Disease</option>
+                                        <option value="COPD">COPD</option>
+                                        <option value="Renal Disease">Chronic Renal Disease</option>
+                                        <option value="Multiple">Multiple Conditions</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="diabetes">Diabetes <span class="required">*</span></label>
+                                    <select id="diabetes" name="diabetes" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-brain"></i>
+                                Predict HAI Risk
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <i class="fas fa-redo"></i>
+                                Clear Form
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Result Display -->
+                    <div id="resultContainer" class="result-container" style="display: none;">
+                        <div class="result-card">
+                            <div class="result-header">
+                                <i class="fas fa-clipboard-check"></i>
+                                <h3>Risk Assessment Result</h3>
+                            </div>
+                            
+                            <div class="risk-display">
+                                <div class="risk-score-circle" id="riskScoreCircle">
+                                    <div class="score-value" id="riskScore">--</div>
+                                    <div class="score-label">Risk Score</div>
+                                </div>
+                                
+                                <div class="risk-details">
+                                    <div class="risk-level" id="riskLevel">--</div>
+                                    <div class="risk-confidence">
+                                        <span>Confidence:</span>
+                                        <strong id="confidence">--</strong>
+                                    </div>
+                                    <div class="risk-progress">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" id="progressFill"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="recommendation-box" id="recommendationBox">
+                                <h4><i class="fas fa-lightbulb"></i> Clinical Recommendation</h4>
+                                <p id="recommendation">--</p>
+                            </div>
+
+                            <div class="model-info">
+                                <h4><i class="fas fa-info-circle"></i> Model Information</h4>
+                                <p id="modelUsed">Model: Gradient Boosting (Ensemble Learning)</p>
+                                <p>Accuracy: 96.75% | Precision: 94.44% | Recall: 75.56%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Batch Analysis Tab -->
+            <section id="batch-predict" class="tab-content">
+                <div class="assessment-container">
+                    <div class="section-header">
+                        <h2>Batch Patient Analysis</h2>
+                        <p>Analyze multiple patients efficiently</p>
+                    </div>
+
+                            <div class="risk-display">
+                                <div class="result-header">
+                                    <h3>Prediction Result</h3>
+                                    <div class="result-actions">
+                                        <button id="exportPdfBtn" class="btn btn-secondary" title="Download as PDF">
+                                            <i class="fas fa-file-pdf"></i> Export PDF
+                                        </button>
+                                        <button id="newPredictionBtn" class="btn btn-primary" title="Start new prediction">
+                                            <i class="fas fa-plus"></i> New Prediction
+                                        </button>
+                                    </div>
+                                </div>
+                        <button id="generateSampleBtn" class="btn btn-outline">
+                            <i class="fas fa-random"></i> Generate Sample Data
+                        </button>
+                        <button id="batchPredictBtn" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Analyze Batch
+                        </button>
+                        <button id="clearBatchBtn" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+
+                    <div class="batch-input-section">
+                        <label for="batchInput">Paste JSON data (array of patient objects):</label>
+                        <textarea id="batchInput" placeholder='[{"age": 65, "gender": "M", ...}, ...]' rows="8"></textarea>
+                    </div>
+
+                    <div id="batchResults" class="batch-results" style="display: none;">
+                                <div id="modelDetails" class="model-details" style="display: none;">
+                                    <h4 style="margin-top: 20px;">Model Information</h4>
+                                    <div class="model-scores">
+                                        <div class="score-item">
+                                            <span>Logistic Regression</span>
+                                            <span id="modelScore1" class="score-value">-</span>
+                                        </div>
+                                        <div class="score-item">
+                                            <span>Random Forest</span>
+                                            <span id="modelScore2" class="score-value">-</span>
+                                        </div>
+                                        <div class="score-item">
+                                            <span>Gradient Boosting</span>
+                                            <span id="modelScore3" class="score-value">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                        <h3><i class="fas fa-list"></i> Analysis Results</h3>
+                        <div id="batchResultsContent"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Dashboard Tab -->
+            <section id="analytics" class="tab-content">
+                <div class="assessment-container">
+                    <div class="section-header">
+                        <h2>System Analytics Dashboard</h2>
+                        <p>System performance and statistics</p>
+                    </div>
+
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <div class="card-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h3>AI Models</h3>
+                            <p class="analytics-value">3 Ensemble</p>
+                            <p class="analytics-subtitle">Logistic Regression, Random Forest, Gradient Boosting</p>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <h3>Accuracy</h3>
+                            <p class="analytics-value">96.75%</p>
+                            <p class="analytics-subtitle">Gradient Boosting Model</p>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-flask-vial"></i>
+                            </div>
+                            <h3>Features Used</h3>
+                            <p class="analytics-value">19</p>
+                            <p class="analytics-subtitle">Clinical & Lab Parameters</p>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h3>Training Data</h3>
+                            <p class="analytics-value">2000</p>
+                            <p class="analytics-subtitle">Synthetic Patient Records</p>
+                        </div>
+                    </div>
+
+                    <div class="model-metrics">
+                        <h3><i class="fas fa-chart-area"></i> Model Performance Metrics</h3>
+                        <table class="metrics-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1 Score</th>
+                                    <th>ROC-AUC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Logistic Regression</td>
+                                    <td>96.50%</td>
+                                    <td>96.97%</td>
+                                    <td>71.11%</td>
+                                    <td>82.05%</td>
+                                    <td>99.01%</td>
+                                </tr>
+                                <tr>
+                                    <td>Random Forest</td>
+                                    <td>94.75%</td>
+                                    <td>90.00%</td>
+                                    <td>60.00%</td>
+                                    <td>72.00%</td>
+                                    <td>98.00%</td>
+                                </tr>
+                                <tr>
+                                    <td>Gradient Boosting</td>
+                                    <td>96.75%</td>
+                                    <td>94.44%</td>
+                                    <td>75.56%</td>
+                                    <td>83.95%</td>
+                                    <td>99.47%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About System Tab -->
+            <section id="about" class="tab-content">
+                <div class="assessment-container">
+                    <div class="section-header">
+                        <h2>About this System</h2>
+                        <p>Understanding HAI Risk Prediction</p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-stethoscope"></i> What is HAI?</h3>
+                        <p>Hospital-Acquired Infections (HAI), also known as nosocomial infections, are infections acquired during hospital care by patients who were not incubating the infection at the time of admission. HAIs can significantly increase patient morbidity and mortality while increasing healthcare costs.</p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-lightbulb"></i> How Does This System Work?</h3>
+                        <p>This advanced AI system uses ensemble machine learning models trained on clinical data to predict the risk of HAI development. By analyzing patient demographics, medical history, current treatments, and laboratory values, the system provides evidence-based risk stratification.</p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-brain"></i> Machine Learning Models</h3>
+                        <ul>
+                            <li><strong>Logistic Regression:</strong> Traditional statistical approach for binary classification</li>
+                            <li><strong>Random Forest:</strong> Ensemble method using multiple decision trees</li>
+                            <li><strong>Gradient Boosting:</strong> Advanced ensemble technique with sequential learning</li>
+                        </ul>
+                        <p>Results are aggregated through ensemble voting for robust predictions.</p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-warning"></i> Risk Classification</h3>
+                        <div class="risk-classification">
+                            <div class="risk-category">
+                                <div class="category-badge low">LOW</div>
+                                <p><strong>Score: 0.0 - 0.3</strong><br>Continue routine monitoring and standard precautions</p>
+                            </div>
+                            <div class="risk-category">
+                                <div class="category-badge medium">MEDIUM</div>
+                                <p><strong>Score: 0.3 - 0.6</strong><br>Increase monitoring frequency and review infection control measures</p>
+                            </div>
+                            <div class="risk-category">
+                                <div class="category-badge high">HIGH</div>
+                                <p><strong>Score: 0.6 - 1.0</strong><br>Urgent intervention required, escalate to infection control team</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3><i class="fas fa-graduation-cap"></i> Academic Project Information</h3>
+                        <p><strong>Project Type:</strong> Final Year B.Tech Computer Science & Engineering</p>
+                        <p><strong>Domain:</strong> Healthcare AI & Clinical Decision Support Systems</p>
+                        <p><strong>Technology Stack:</strong> Python, Flask, Scikit-learn, HTML5, CSS3, JavaScript</p>
+                        <p><strong>Deployment:</strong> Cloud-Based Web Application</p>
+                    </div>
+
+                    <div class="disclaimer">
+                        <p><strong>⚠️ Disclaimer:</strong> This system is designed for clinical decision support only and should not replace professional medical judgment. Always consult with qualified healthcare professionals for medical decisions.</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 HAI Early Warning System | Advanced Clinical Decision Support</p>
+            <p>Final Year Project - B.Tech Computer Science & Engineering</p>
+        </div>
+    </footer>
+
+    <script src="static/script.js"></script>
+</body>
+</html>

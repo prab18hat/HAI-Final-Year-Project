@@ -1,0 +1,36 @@
+# Python __pycache__
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test data (optional - keep training data)
+test_data.csv
+test_data_small.csv
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+
+# Large model files (optional - uncomment to exclude)
+# *.pkl
+# models/*.pkl
