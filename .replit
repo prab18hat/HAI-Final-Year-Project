@@ -1,0 +1,1 @@
+run = "cd hai_warning_system && python train_and_setup.py && python backend/app.py"
